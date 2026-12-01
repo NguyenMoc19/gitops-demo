@@ -18,16 +18,16 @@ spec:
           image: nginx:alpine
           ports:
             - containerPort: 80
-    ---
-    apiVersion: v1
-    kind: Service
-    metadata:
-      name: argocd-nginx-svc
-      namespace: app-ns
-    spec:
-      type: ClusterIP
-      selector:
-        app: argocd-nginx
-      ports:
-        - port: 80
-          targetPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: argocd-nginx-svc
+  namespace: app-ns
+spec:
+  type: ClusterIP
+  selector:
+    app: argocd-nginx
+  ports:
+    - port: 80
+      targetPort: 80
