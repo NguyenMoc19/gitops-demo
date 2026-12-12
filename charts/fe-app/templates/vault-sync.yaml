@@ -1,0 +1,36 @@
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultConnection
+metadata:
+  name: vault-connection
+spec:
+  address: {{ .Values.vault.connectionAddress }}
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultAuth
+metadata:
+  name: vault-auth
+spec:
+  vaultConnectionRef: vault-connection
+  method: kubernetes
+  mount: {{ .Values.vault.authMount }}
+  kubernetes:
+    role: {{ .Values.vault.role }}
+    serviceAccount: {{ .Values.serviceAccount.name }}
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  name: fe-app-vault-secret
+spec:
+  vaultAuthRef: vault-auth
+  mount: {{ .Values.vault.kvMount }}
+  type: kv-v2
+  path: {{ .Values.vault.secretPath }}
+  refreshAfter: {{ .Values.vault.refreshAfter }}
+  hmacSecretData: true
+  destination:
+    name: {{ .Values.vault.k8sSecretName }}
+    create: true
+  rolloutRestartTargets:
+    - kind: Deployment
+      name: {{ include "fe-app.fullname" . }}

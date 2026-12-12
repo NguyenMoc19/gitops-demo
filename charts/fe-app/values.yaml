@@ -1,0 +1,35 @@
+replicaCount: 2
+
+image:
+  repository: nguyense21/hairsalon-frontend
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  name: fe-app-sa
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: nginx
+  host: fe.kteight.online
+
+vault:
+  connectionAddress: http://vault.vault.svc.cluster.local:8200
+  authMount: kubernetes
+  role: fe-app-role
+  kvMount: secret
+  secretPath: fe-app/config
+  refreshAfter: 30s
+  k8sSecretName: fe-app-runtime-secret
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 150m
+    memory: 128Mi
